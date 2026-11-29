@@ -2,6 +2,8 @@ name: CI
 
 on:
   push:
+    branches: ['**']
+    tags: ['gorm-*']
   pull_request:
   workflow_dispatch:
 
@@ -10,7 +12,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   build-and-test:
@@ -59,3 +61,28 @@ jobs:
         run: |
           . "$GNUSTEP_PREFIX/share/GNUstep/Makefiles/GNUstep.sh"
           xvfb-run -a make -C Tests check CC="$CC" ADDITIONAL_OBJCFLAGS=-std=c99
+
+  release:
+    name: Prepare source release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/gorm-')
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Validate version and package tagged sources
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bash .github/scripts/package-release.sh "$RELEASE_TAG" "$RUNNER_TEMP/release"
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: bash .github/scripts/publish-release.sh "$RELEASE_TAG" "$RUNNER_TEMP/release"

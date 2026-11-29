@@ -4,16 +4,51 @@
 @include version.texi
 @end ifset
 
+@section Noteworthy changes in version @samp{1.8.0}
+
+Requires GNUstep GUI 0.32.0 or later.
+
+@itemize @bullet
+@item Add a searchable widget library and extensible object descriptions
+provided by palettes.  Improve object and view attributes inspectors and
+restore library, inspector, and palette window state between sessions.
+@item Improve standalone view editing and dragging, grouping and ungrouping
+of views, table editing, and toolbar editing and persistence.
+@item Improve the bindings inspector and connection display, including
+connection lines between objects.
+@item Add GUX document loading and saving through a dedicated format plugin.
+@item Rework XIB serialization and improve import and export of controls,
+menus, toolbars, and connections.  Correct button and matrix encoding and
+restore temporary document state when export fails.
+@item Improve NIB import, including legacy OPENSTEP payloads and preservation
+of the main menu.  Use a deterministic payload preference and report corrupt
+preferred payloads instead of silently loading another payload.
+@item Add export to Cappuccino CIB archives and generated Objective-C source
+bundles (@file{.gormcode}).  CIB import and loading generated source bundles
+as editable documents are not supported.
+@item Improve @command{gormtool} document conversion and code generation,
+with regression coverage for conversions between Gorm, NIB, XIB, and GUX
+and exports to CIB and Objective-C source.
+@item Remove obsolete archive-version downgrade controls and legacy
+@file{.gmodel} loading.  Existing supported document formats remain available
+for import.
+@item Fix save, selection, image, sound, and preference handling problems.
+@item Expand regression tests for document persistence, plugins, editors,
+and command-line tools.  Add Linux CI builds with both GCC and Clang.
+@item Add tag-triggered draft source releases with SHA-256 checksums and a
+@file{Scripts/release.sh} helper for preparing and publishing releases.
+@end itemize
+
+@c ====================================================================
+@c Keep the next line just below the list of changes in most recent version.
+@ifclear ANNOUNCE-ONLY
+
 @section Noteworthy changes in version @samp{1.5.0}
 
 @itemize @bullet
 @item Add outline view that shows object structure.
 @item Enhance parser to handle prpperties.
 @end itemize
-
-@c ====================================================================
-@c Keep the next line just below the list of changes in most recent version.
-@ifclear ANNOUNCE-ONLY
 
 @section Noteworthy changes in version @samp{1.4.0}
 

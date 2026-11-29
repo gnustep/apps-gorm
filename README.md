@@ -68,11 +68,11 @@ Notes:
 
 ## Continuous Integration
 
-[GitHub Actions](.github/workflows/ci.yml) builds with Clang and libobjc2 on
+[GitHub Actions](.github/workflows/ci.yml) builds with Clang/libobjc2 and GCC/the GNU runtime on
 Ubuntu 24.04 for pushes, pull requests, and manual runs. The
 [dependency script](.github/scripts/build-gnustep.sh) pins and builds GNUstep
-into an isolated prefix; Ubuntu's packaged GCC runtime lacks associated-object
-APIs currently used by GUX. After sourcing that prefix's GNUstep.sh, CI installs
+into an isolated prefix for each compiler. After sourcing that prefix's
+GNUstep.sh, CI installs
 the freshly built libraries and runs the aggregate test suite under Xvfb:
 
 ```sh
@@ -87,7 +87,63 @@ validate diagnostics and nonempty archives and reopen supported outputs in
 separate processes, guarding against broken saves that return a successful
 exit status. This is a baseline Linux build and regression check; it does not
 cover other compilers/runtimes, interactive UI workflows, or the optional
-Cappuccino runtime tests. Release publishing and deployment are not configured.
+Cappuccino runtime tests.
+
+## Releases
+
+CI prepares a **draft GitHub source release** when a tag such as `gorm-1_8_0`
+is pushed, after both compiler jobs pass. The tag's three numeric components
+must match the root `Version` file. Branch pushes, pull requests, and manual
+workflow runs only build and test.
+
+After updating `Version` and release notes as needed, reviewing the release
+commit, and merging it, check out that commit with a clean working tree and run:
+
+```sh
+Scripts/release.sh --dry-run
+Scripts/release.sh
+```
+
+The script reads the root `Version`, creates an annotated tag at `HEAD`, and
+pushes only that tag to `origin`. Use `--remote NAME` to select another remote.
+It rejects uncommitted changes, invalid versions, and local tags pointing to a
+different commit. A failed push leaves the local tag available for retry; the
+script never force-updates remote tags. `--dry-run` prints the intended action
+without creating or pushing a tag. It does not test remote push permissions.
+
+The draft contains generated release notes, `gorm-1.8.0.tar.gz`, and
+`gorm-1.8.0.tar.gz.sha256`. The tarball contains tracked sources from the tested
+commit under `gorm-1.8.0/`. Verify the download with
+`sha256sum -c gorm-1.8.0.tar.gz.sha256`, review the draft notes and assets in
+GitHub Releases, then publish the draft when ready:
+
+```sh
+Scripts/release.sh --publish --dry-run
+Scripts/release.sh --publish
+```
+
+Publishing requires an authenticated GitHub CLI (`gh`) and the same clean
+checkout and remote used to start the release. The script checks that the
+release is still a draft and both source assets are nonempty before publishing.
+It does not wait for CI: run `--publish` after the tag workflow completes and you
+have reviewed the draft. You can also publish directly in GitHub Releases.
+No extra CI release secret is needed: only the release job receives `contents: write` for `GITHUB_TOKEN`.
+
+If an upload fails, rerun the failed job in the tag's Actions run. Existing
+draft assets can be replaced on retry; published releases are never overwritten.
+Tag runs are not automatically cancelled by newer runs for the same tag.
+
+Release regression tests run with `make -C Scripts/Tests check` and as part of
+the aggregate CI suite. They package disposable Git repositories and use a fake
+`gh` command to check archive contents, checksums, version/tag validation, draft
+creation, retries, and published-release protection without publishing anything.
+The release command tests also push to disposable local bare repositories to
+verify annotated tags, custom remotes, retries, dry runs, and rejection of dirty
+trees or conflicting tags. These checks exercise real Git operations and mock
+GitHub mutations to guard against releasing unintended sources or replacing an
+existing release. These tests cover local release logic; GitHub permissions and actual uploads
+still require a tag-triggered Actions run. AI-assisted contributions require
+independent human review and disclosure as described in [POLICY_AI.md](POLICY_AI.md).
 
 ## Running Gorm
 
