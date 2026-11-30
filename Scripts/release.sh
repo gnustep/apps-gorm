@@ -126,8 +126,14 @@ if [ "$publish" = true ]; then
     repository=${repository%.git}
     archive="gorm-$version.tar.gz"
     # A draft may exist while CI is uploading: require both nonempty assets.
-    ready=$(gh release view "$tag" --repo "$repository" --json isDraft,assets \
-        --jq ".isDraft and (any(.assets[]; .name == \"$archive\" and .size > 0)) and (any(.assets[]; .name == \"$archive.sha256\" and .size > 0))")
+    if ! ready=$(gh release view "$tag" --repo "$repository" --json isDraft,assets \
+        --jq ".isDraft and (any(.assets[]; .name == \"$archive\" and .size > 0)) and (any(.assets[]; .name == \"$archive.sha256\" and .size > 0))"); then
+        echo "Cannot read release $tag in $repository." >&2
+        echo 'A pushed tag is not yet a release: CI must finish both compiler jobs and create the draft first.' >&2
+        echo "Check https://$repository/actions before retrying --publish." >&2
+        echo 'If CI failed, fix or rerun the failed job. If the draft exists, check gh authentication and repository access.' >&2
+        exit 1
+    fi
     if [ "$ready" != true ]; then
         echo "Release $tag must be a draft with both completed source assets." >&2
         exit 1
