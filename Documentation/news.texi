@@ -37,6 +37,8 @@ for import.
 and command-line tools.  Add Linux CI builds with both GCC and Clang.
 @item Add tag-triggered draft source releases with SHA-256 checksums and a
 @file{Scripts/release.sh} helper for preparing and publishing releases.
+Published releases are available at
+@url{https://github.com/gnustep/apps-gorm/releases}.
 @end itemize
 
 @c ====================================================================

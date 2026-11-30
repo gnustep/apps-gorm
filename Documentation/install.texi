@@ -20,7 +20,10 @@ See @url{http://www.gnustep.org/} for further information.
 
 @subsection Build and Install
 
-Steps to build:
+Download a source release from
+@url{https://github.com/gnustep/apps-gorm/releases}
+and unpack the archive.  Run the following commands from the unpacked source
+directory:
 
 @itemize
 @item make && make install 

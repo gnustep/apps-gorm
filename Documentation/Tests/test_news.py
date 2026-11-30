@@ -28,7 +28,7 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertIn('@samp{1.5.0}', history)
 
     @unittest.skipUnless(shutil.which('makeinfo'), 'makeinfo is required for rendering')
-    def test_news_and_announcement_render(self):
+    def test_release_documents_render_with_download_url(self):
         with tempfile.TemporaryDirectory() as directory:
             temp = Path(directory)
             version_file = (ROOT / 'Version').read_text()
@@ -37,21 +37,24 @@ class ReleaseNotesTests(unittest.TestCase):
             version = '.'.join(values[key] for key in (
                 'MAJOR_VERSION', 'MINOR_VERSION', 'SUBMINOR_VERSION'))
             (temp / 'version.texi').write_text('@set GORM-VERSION ' + version + '\n')
-            for name in ('news.texi', 'announce.texi'):
+            for name in ('news.texi', 'announce.texi', 'readme.texi', 'install.texi'):
                 shutil.copy(ROOT / 'Documentation' / name, temp / name)
-            for source in ('news.texi', 'announce.texi'):
+            for source in ('news.texi', 'announce.texi', 'readme.texi', 'install.texi'):
                 with self.subTest(source=source):
                     result = subprocess.run(
                         ['makeinfo', '--plaintext', '--no-headers',
                          '-D', 'TEXT-ONLY', '-o', '-', source],
                         cwd=temp, capture_output=True, text=True)
                     self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn('Noteworthy changes in version', result.stdout)
-                    self.assertIn(version, result.stdout)
-                    self.assertIn('Scripts/release.sh', result.stdout)
+                    self.assertIn('https://github.com/gnustep/apps-gorm/releases',
+                                  result.stdout)
+                    if source in ('news.texi', 'announce.texi'):
+                        self.assertIn('Noteworthy changes in version', result.stdout)
+                        self.assertIn(version, result.stdout)
+                        self.assertIn('Scripts/release.sh', result.stdout)
                     if source == 'announce.texi':
                         self.assertNotIn('1.5.0', result.stdout)
-                    else:
+                    elif source == 'news.texi':
                         self.assertIn('1.5.0', result.stdout)
 
 

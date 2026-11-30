@@ -26,8 +26,9 @@ the GNUstep Web Pages for more information regarding GNUstep resources
 
 @section Where can you get it?  How can you compile it?
 
-You can download sources and rpms (for some machines) from
-@url{ftp://ftp.gnustep.org/pub/gnustep/dev-apps}.
+Download source releases and their SHA-256 checksums from
+@url{https://github.com/gnustep/apps-gorm/releases}.
+See the INSTALL file included with the sources for build instructions.
 
 @section Where do I send bug reports?
 

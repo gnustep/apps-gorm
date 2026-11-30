@@ -9,6 +9,9 @@
 Read the NEWS file for the latest user visible changes. Read the INSTALL
 file for installation instructions.
 
+Source releases are available from
+@url{https://github.com/gnustep/apps-gorm/releases}.
+
 Gorm is an acronym for Graphic Object Relationship modeler (or perhaps
 GNUstep Object Relationship Modeler).
 
