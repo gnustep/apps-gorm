@@ -46,7 +46,7 @@ jobs:
             libcairo2-dev libjpeg-dev libtiff-dev libpng-dev libicns-dev \
             libxt-dev libxmu-dev libxft-dev libxrandr-dev libxfixes-dev \
             libxcursor-dev \
-            python3 xvfb xauth fonts-dejavu-core
+            python3 texinfo xvfb xauth fonts-dejavu-core
 
       - name: Build GNUstep dependencies
         run: bash .github/scripts/build-gnustep.sh

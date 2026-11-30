@@ -155,6 +155,15 @@ class ReleaseCommandTests(unittest.TestCase):
         scripts = self.repo / 'Scripts'
         scripts.mkdir()
         shutil.copy2(ROOT / 'Scripts/release.sh', scripts / 'release.sh')
+        documentation = self.repo / 'Documentation'
+        documentation.mkdir()
+        for name in ('readme', 'news', 'install', 'announce'):
+            shutil.copy(ROOT / 'Documentation' / (name + '.texi'), documentation)
+        with (self.repo / 'Version').open('a') as version_file:
+            version_file.write('GNUSTEP_CORE_VERSION=0.32.0\nGNUSTEP_GCC=4.3.0\n')
+        (self.repo / '.gitignore').write_text('\n'.join(
+            '/Documentation/' + name for name in
+            ('README', 'NEWS', 'INSTALL', 'ANNOUNCE', 'version.texi')) + '\n')
         self.git('add', '.')
         self.git('commit', '-qm', 'Release command')
         self.remote = self.root / 'remote.git'
@@ -176,6 +185,13 @@ class ReleaseCommandTests(unittest.TestCase):
             ['git', '--git-dir=' + str(self.remote), 'for-each-ref',
              '--format=%(refname)']).decode().splitlines()
         self.assertEqual(refs, ['refs/tags/' + TAG])
+        for name in ('README', 'NEWS', 'INSTALL', 'ANNOUNCE'):
+            self.assertTrue((self.repo / 'Documentation' / name).stat().st_size)
+        announcement = (self.repo / 'Documentation/ANNOUNCE').read_text()
+        self.assertTrue(result.stdout.endswith(announcement))
+        self.assertIn('This is version 1.8.0', announcement)
+        self.assertNotIn('1.5.0', announcement)
+        self.assertEqual(self.git('status', '--porcelain'), b'')
         self.assertEqual(self.git('cat-file', '-t', TAG).strip(), b'tag')
         self.assertEqual(self.git('rev-parse', TAG + '^{commit}'),
                          self.git('rev-parse', 'HEAD'))
@@ -185,6 +201,9 @@ class ReleaseCommandTests(unittest.TestCase):
         result = self.run_release('--dry-run')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Would tag commit', result.stdout)
+        self.assertIn('This is version 1.8.0', result.stdout)
+        self.assertFalse((self.repo / 'Documentation/ANNOUNCE').exists())
+        self.assertFalse((self.repo / 'Documentation/version.texi').exists())
         self.assertEqual(self.git('tag', '--list'), b'')
 
     def test_dirty_tree_is_rejected(self):
@@ -215,6 +234,20 @@ class ReleaseCommandTests(unittest.TestCase):
             ['git', '--git-dir=' + str(self.remote), 'rev-parse', TAG])
         self.assertEqual(actual, old)
 
+    def test_texinfo_failure_does_not_tag_or_replace_existing_documents(self):
+        self.prepare()
+        (self.repo / 'Documentation/ANNOUNCE').write_text('previous announcement')
+        with (self.repo / 'Documentation/announce.texi').open('a') as source:
+            source.write('\n@unknownreleasecommand\n')
+        self.git('commit', '-qam', 'Invalid Texinfo')
+        result = self.run_release()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('unknownreleasecommand', result.stderr)
+        self.assertEqual(self.git('tag', '--list'), b'')
+        self.assertEqual((self.repo / 'Documentation/ANNOUNCE').read_text(),
+                         'previous announcement')
+        self.assertFalse((self.repo / 'Documentation/NEWS').exists())
+
     def test_custom_remote(self):
         self.prepare()
         self.git('remote', 'rename', 'origin', 'release-target')
@@ -237,8 +270,12 @@ class ReleaseCommandTests(unittest.TestCase):
         self.assertIn('Missing or invalid', result.stderr)
         self.assertEqual(self.git('tag', '--list'), b'')
 
-    def fake_publish(self, ready, *args):
+    def fake_publish(self, ready, *args, broken_docs=False):
         self.prepare()
+        if broken_docs:
+            with (self.repo / 'Documentation/announce.texi').open('a') as source:
+                source.write('\n@unknownreleasecommand\n')
+            self.git('commit', '-qam', 'Invalid Texinfo')
         self.git('tag', TAG)
         self.git('remote', 'set-url', 'origin', 'git@github.com:gnustep/apps-gorm.git')
         fake = self.root / 'gh'
@@ -254,8 +291,16 @@ if sys.argv[2] == 'view':
         result = self.run_release('--publish', *args, env={
             **os.environ, 'PATH': str(self.root) + os.pathsep + os.environ['PATH'],
             'GH_CALLS': str(log), 'DRAFT_READY': ready})
-        calls = [json.loads(line) for line in log.read_text().splitlines()]
+        calls = ([json.loads(line) for line in log.read_text().splitlines()]
+                 if log.exists() else [])
         return result, calls
+
+    def test_texinfo_failure_prevents_github_publication(self):
+        result, calls = self.fake_publish('true', broken_docs=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('unknownreleasecommand', result.stderr)
+        self.assertEqual(calls, [])
+        self.assertFalse((self.repo / 'Documentation/ANNOUNCE').exists())
 
     def test_publish_completed_draft(self):
         result, calls = self.fake_publish('true')
@@ -263,11 +308,15 @@ if sys.argv[2] == 'view':
         self.assertEqual(calls[1], ['release', 'edit', TAG, '--repo',
                                   'github.com/gnustep/apps-gorm', '--draft=false'])
         self.assertIn('gorm-1.8.0.tar.gz.sha256', calls[0][-1])
+        self.assertTrue(result.stdout.endswith(
+            (self.repo / 'Documentation/ANNOUNCE').read_text()))
 
     def test_publish_dry_run_does_not_edit(self):
         result, calls = self.fake_publish('true', '--dry-run')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('Would publish', result.stdout)
+        self.assertIn('This is version 1.8.0', result.stdout)
+        self.assertFalse((self.repo / 'Documentation/ANNOUNCE').exists())
         self.assertEqual(len(calls), 1)
 
     def test_incomplete_or_published_release_is_rejected(self):

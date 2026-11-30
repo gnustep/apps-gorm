@@ -26,3 +26,10 @@ __pycache__
 /Tools/gormtool/Tests/gormtool/GNUmakefile
 *.err
 *.tmp
+
+# Text release documents generated from Documentation/*.texi
+/Documentation/README
+/Documentation/NEWS
+/Documentation/INSTALL
+/Documentation/ANNOUNCE
+/Documentation/version.texi

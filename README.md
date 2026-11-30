@@ -111,6 +111,20 @@ different commit. A failed push leaves the local tag available for retry; the
 script never force-updates remote tags. `--dry-run` prints the intended action
 without creating or pushing a tag. It does not test remote push permissions.
 
+Install GNU Texinfo (`makeinfo`, supplied by the `texinfo` package on Debian
+and Ubuntu) before running the script. Each run renders the Texinfo sources
+into plain-text `README`, `NEWS`, `INSTALL`, and `ANNOUNCE`, using version values
+from `Version`. Normal runs save these files and `version.texi` in
+`Documentation/` and print the complete `ANNOUNCE` after a successful tag push
+or publication. Dry runs render in a temporary directory and print the same
+announcement without writing generated files to the checkout. Rendering errors
+stop the release before any tag, push, or publication and leave existing text
+documents intact.
+
+These local generated files are ignored by Git so a retry or `--publish` still
+has a clean working tree. The source tarball continues to contain the committed
+Texinfo sources; this step does not add generated files to the archive.
+
 The draft contains generated release notes, `gorm-1.8.0.tar.gz`, and
 `gorm-1.8.0.tar.gz.sha256`. The tarball contains tracked sources from the tested
 commit under `gorm-1.8.0/`. Verify the download with
@@ -139,7 +153,10 @@ the aggregate CI suite. They package disposable Git repositories and use a fake
 creation, retries, and published-release protection without publishing anything.
 The release command tests also push to disposable local bare repositories to
 verify annotated tags, custom remotes, retries, dry runs, and rejection of dirty
-trees or conflicting tags. These checks exercise real Git operations and mock
+trees or conflicting tags. They render the actual Texinfo sources with
+`makeinfo`, verify the displayed announcement and clean-tree behavior, and check
+that rendering failures prevent tagging and publication. These checks exercise
+real Git operations and mock
 GitHub mutations to guard against releasing unintended sources or replacing an
 existing release. These tests cover local release logic; GitHub permissions and actual uploads
 still require a tag-triggered Actions run. AI-assisted contributions require

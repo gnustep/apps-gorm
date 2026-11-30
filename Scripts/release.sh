@@ -9,9 +9,11 @@ Usage: Scripts/release.sh [--dry-run] [--remote NAME] [--publish]
 Read the release number from Version, create an annotated gorm-X_Y_Z tag
 at HEAD, and push that tag to origin to start CI. The working tree must
 be clean. Existing tags at HEAD may be reused after a failed push.
+Generate Documentation/{README,NEWS,INSTALL,ANNOUNCE} from Texinfo before
+releasing and display ANNOUNCE on success. Requires makeinfo (GNU Texinfo).
 
   --remote NAME  Push to this Git remote (default: origin).
-  --dry-run      Validate and print the intended action without changes.
+  --dry-run      Validate, render ANNOUNCE, and preview without changes.
   --publish      Publish the completed GitHub draft instead of pushing a tag.
                  Run after CI finishes and you have reviewed the draft.
                  Requires an authenticated GitHub CLI (gh).
@@ -67,6 +69,49 @@ else
     tag_exists=false
 fi
 
+# Render all text documents before any tag, push, or publication. Stage them
+# outside the checkout so a Texinfo error cannot leave partial release text.
+if ! command -v makeinfo >/dev/null 2>&1; then
+    echo 'Release documentation requires makeinfo; install GNU Texinfo.' >&2
+    exit 1
+fi
+docs=$(mktemp -d)
+trap 'rm -rf "$docs"' EXIT
+for name in readme news install announce; do
+    cp "Documentation/$name.texi" "$docs/"
+done
+{
+    printf '@set GORM-VERSION %s\n' "$version"
+    for key in GNUSTEP_CORE_VERSION GNUSTEP_GCC; do
+        value=$(sed -n "s/^${key}=//p" Version)
+        if [[ ! "$value" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Missing or invalid $key in Version" >&2
+            exit 1
+        fi
+        case "$key" in
+            GNUSTEP_CORE_VERSION) printf '@set GNUSTEP-VERSION %s\n' "$value" ;;
+            GNUSTEP_GCC) printf '@set GNUSTEP-GCC %s\n' "$value" ;;
+        esac
+    done
+} > "$docs/version.texi"
+for name in README NEWS INSTALL ANNOUNCE; do
+    source_name=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
+    (cd "$docs" && makeinfo --plaintext --no-headers -D TEXT-ONLY \
+        -o "$name" "$source_name.texi")
+    test -s "$docs/$name"
+done
+if [ "$dry_run" = false ]; then
+    for name in README NEWS INSTALL ANNOUNCE version.texi; do
+        cp "$docs/$name" "Documentation/$name"
+    done
+    echo 'Generated text release documents in Documentation/.'
+fi
+
+show_announcement() {
+    printf '\nANNOUNCE\n\n'
+    cat "$docs/ANNOUNCE"
+}
+
 if [ "$publish" = true ]; then
     if [ "$tag_exists" != true ]; then
         echo "Fetch the release tag $tag before publishing." >&2
@@ -92,11 +137,13 @@ if [ "$publish" = true ]; then
     else
         gh release edit "$tag" --repo "$repository" --draft=false
     fi
+    show_announcement
     exit 0
 fi
 
 if [ "$dry_run" = true ]; then
     echo "Would tag commit $head as $tag and push it to $remote ($url)."
+    show_announcement
     exit 0
 fi
 if [ "$tag_exists" = false ]; then
@@ -106,3 +153,4 @@ fi
 git push "$remote" "refs/tags/$tag:refs/tags/$tag"
 echo "Pushed $tag. CI will prepare a draft after both compiler jobs pass."
 echo 'Review the completed draft, then run Scripts/release.sh --publish with the same --remote.'
+show_announcement
