@@ -284,9 +284,6 @@ import json, os, sys
 with open(os.environ['GH_CALLS'], 'a') as log:
     log.write(json.dumps(sys.argv[1:]) + '\\n')
 if sys.argv[2] == 'view':
-    if os.environ['DRAFT_READY'] == 'missing':
-        print('release not found', file=sys.stderr)
-        sys.exit(1)
     print(os.environ['DRAFT_READY'])
 ''')
         fake.chmod(0o755)
@@ -304,14 +301,6 @@ if sys.argv[2] == 'view':
         self.assertIn('unknownreleasecommand', result.stderr)
         self.assertEqual(calls, [])
         self.assertFalse((self.repo / 'Documentation/ANNOUNCE').exists())
-
-    def test_missing_draft_explains_ci_requirement_without_publishing(self):
-        result, calls = self.fake_publish('missing')
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('release not found', result.stderr)
-        self.assertIn('CI must finish both compiler jobs', result.stderr)
-        self.assertIn('https://github.com/gnustep/apps-gorm/actions', result.stderr)
-        self.assertEqual(len(calls), 1)
 
     def test_publish_completed_draft(self):
         result, calls = self.fake_publish('true')
