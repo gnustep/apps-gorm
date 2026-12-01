@@ -31,7 +31,6 @@
 
 @interface GormDocument (BuilderAdditions)
 - (void) prepareConnections;
-- (void) resetConnections;
 @end
 
 @implementation GormDocument (BuilderAdditions)
@@ -75,39 +74,6 @@
 
 }
 
-/**
- * Stop the archiving process.
- */
-- (void) resetConnections
-{
-  NSEnumerator		*enumerator;
-  id<IBConnectors>	con;
-  id			obj;
-
-  /*
-   * Restore removed objects.
-   */
-  [nameTable setObject: filesOwner forKey: @"NSOwner"];
-  NSMapInsert(objToName, (void*)filesOwner, (void*)@"NSOwner");
-
-  [nameTable setObject: firstResponder forKey: @"NSFirst"];
-  NSMapInsert(objToName, (void*)firstResponder, (void*)@"NSFirst");
-
-  /*
-   * Map all connector source and destination names to their objects.
-   */
-  enumerator = [connections objectEnumerator];
-  while ((con = [enumerator nextObject]) != nil)
-    {
-      NSString	*name;
-      name = (NSString*)[con source];
-      obj = [self objectForName: name];
-      [con setSource: obj];
-      name = (NSString*)[con destination];
-      obj = [self objectForName: name];
-      [con setDestination: obj];
-    }
-}
 
 @end
 
@@ -227,54 +193,90 @@
       GormFilePrefsManager *filePrefsManager = [document filePrefsManager];
       GSNibContainer *container = nil;
       
-      [document prepareConnections];
-      container = [[GSNibContainer alloc] initWithDocument: document];
+      NSArray *savedConnections = [[document connections] copy];
+      NSDictionary *savedNames = [[document nameTable] copy];
+      NSMutableArray *savedEndpoints = [NSMutableArray array];
+      NSEnumerator *savedEnumerator = [savedConnections objectEnumerator];
+      id savedConnector;
+      while ((savedConnector = [savedEnumerator nextObject]) != nil)
+        [savedEndpoints addObject: [NSArray arrayWithObjects:
+          [savedConnector source] ?: (id)[NSNull null],
+          [savedConnector destination] ?: (id)[NSNull null], nil]];
 
-      /*
-       * Set up archiving...
-       */
-      archiverData = [NSMutableData dataWithCapacity: 0];
-      archiver = [[NSArchiver alloc] initForWritingWithMutableData: archiverData];
-      
-      /* 
-       * Special gorm classes to their archive equivalents. 
-       */
-      [archiver encodeClassName: @"GormObjectProxy" 
-		intoClassName: @"GSNibItem"];
-      [archiver encodeClassName: @"GormCustomView"
-		intoClassName: @"GSCustomView"];
-      
-      
-      while((subClassName = [en nextObject]) != nil)
-	{
-	  NSString *realClassName = [substituteClasses objectForKey: subClassName];
-	  [archiver encodeClassName: subClassName
-		    intoClassName: realClassName];
-	}
-      
-      /*
-       * Initialize templates 
-       */
-      [self _replaceObjectsWithTemplates: archiver];
-      [archiver encodeRootObject: container];
-      RELEASE(archiver); // We're done with the archiver here..
-      
-      /* 
-       * Add the gorm, info and classes files to the package.
-       */
-      fileWrapper = [[NSFileWrapper alloc] initRegularFileWithContents: archiverData];
-      [fileWrappers setObject: fileWrapper forKey: gormPath];
-      RELEASE(fileWrapper);
-      fileWrapper = [[NSFileWrapper alloc] initRegularFileWithContents: [classManager data]];
-      [fileWrappers setObject: fileWrapper forKey: classesPath];
-      RELEASE(fileWrapper);
-      fileWrapper = [[NSFileWrapper alloc] initRegularFileWithContents: [filePrefsManager data]];
-      [fileWrappers setObject: fileWrapper forKey: infoPath];
-      RELEASE(fileWrapper);
+      @try
+        {
+          [document prepareConnections];
+          container = [[GSNibContainer alloc] initWithDocument: document];
 
-      // release the container...
-      RELEASE(container);
-      [document resetConnections];
+          /*
+           * Set up archiving...
+           */
+          archiverData = [NSMutableData dataWithCapacity: 0];
+          archiver = [[NSArchiver alloc]
+            initForWritingWithMutableData: archiverData];
+
+          /*
+           * Special gorm classes to their archive equivalents.
+           */
+          [archiver encodeClassName: @"GormObjectProxy"
+                intoClassName: @"GSNibItem"];
+          [archiver encodeClassName: @"GormCustomView"
+                intoClassName: @"GSCustomView"];
+
+
+          while ((subClassName = [en nextObject]) != nil)
+            {
+              NSString *realClassName =
+                [substituteClasses objectForKey: subClassName];
+              [archiver encodeClassName: subClassName
+                          intoClassName: realClassName];
+            }
+
+          /*
+           * Initialize templates
+           */
+          [self _replaceObjectsWithTemplates: archiver];
+          [archiver encodeRootObject: container];
+          DESTROY(archiver); // We're done with the archiver here..
+
+          /*
+           * Add the gorm, info and classes files to the package.
+           */
+          fileWrapper = [[NSFileWrapper alloc]
+            initRegularFileWithContents: archiverData];
+          [fileWrappers setObject: fileWrapper forKey: gormPath];
+          RELEASE(fileWrapper);
+          fileWrapper = [[NSFileWrapper alloc]
+            initRegularFileWithContents: [classManager data]];
+          [fileWrappers setObject: fileWrapper forKey: classesPath];
+          RELEASE(fileWrapper);
+          fileWrapper = [[NSFileWrapper alloc]
+            initRegularFileWithContents: [filePrefsManager data]];
+          [fileWrappers setObject: fileWrapper forKey: infoPath];
+          RELEASE(fileWrapper);
+
+        }
+      @finally
+        {
+          NSUInteger index;
+          for (index = 0; index < [savedConnections count]; index++)
+            {
+              id connector = [savedConnections objectAtIndex: index];
+              NSArray *endpoints = [savedEndpoints objectAtIndex: index];
+              id source = [endpoints objectAtIndex: 0];
+              id destination = [endpoints objectAtIndex: 1];
+              [connector setSource: source == [NSNull null] ? nil : source];
+              [connector setDestination:
+                destination == [NSNull null] ? nil : destination];
+            }
+          [[document connections] setArray: savedConnections];
+          [[document nameTable] setDictionary: savedNames];
+          [document rebuildObjToNameMapping];
+          RELEASE(savedConnections);
+          RELEASE(savedNames);
+          RELEASE(container);
+          RELEASE(archiver);
+        }
     }
 
   return fileWrappers;

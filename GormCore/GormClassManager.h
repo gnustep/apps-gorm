@@ -359,6 +359,13 @@ GS_EXPORT_CLASS
 /**
  * Returns the class name for the specified object.
  */
+/** Collection element class, including inherited declarations; nil for scalars. */
+- (NSString *) outletCollectionClass: (NSString *)outlet
+                     forClassNamed: (NSString *)className;
+- (void) setOutletCollectionClass: (NSString *)elementClass
+                       forOutlet: (NSString *)outlet
+                   forClassNamed: (NSString *)className;
+
 - (NSString *) classNameForObject: (id)object;
 
 /**

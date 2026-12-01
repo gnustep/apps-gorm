@@ -258,6 +258,12 @@
 	  else
 	    {
 	      BOOL	found = NO;
+              GormClassManager *manager =
+                [(id<GormAppDelegate>)[NSApp delegate] classManager];
+              NSString *elementClass = [manager outletCollectionClass: title
+                forClassNamed: [manager classNameForObject: object]];
+              BOOL collection = (elementClass != nil);
+              id destination = [[NSApp delegate] connectDestination];
 
 	      /*
 	       * See if there already exists a connector for this outlet.
@@ -266,7 +272,9 @@
 		{
 		  id	con = [connectors objectAtIndex: index];
 
-		  if ([con label] == nil || [[con label] isEqual: title] == YES)
+		  if (([con label] == nil || [[con label] isEqual: title] == YES)
+                      && (!collection || [con destination] == destination
+                          || ![[NSApp delegate] isConnecting]))
 		    {
 		      ASSIGN(currentConnector, con);
 		      found = YES;
@@ -279,7 +287,17 @@
 	      if (found == NO)
 		{
 		  RELEASE(currentConnector);
-		  currentConnector = [[NSNibOutletConnector alloc] init];
+                  Class connectorClass = collection
+                    ? NSClassFromString(@"GSOutletCollectionConnector")
+                    : [NSNibOutletConnector class];
+                  if (connectorClass == Nil)
+                    {
+                      NSRunAlertPanel(_(@"Outlet Collections"),
+                        _(@"Outlet collections require updated GNUstep GUI "
+                          @"runtime support."), _(@"OK"), nil, nil);
+                      return;
+                    }
+                  currentConnector = [[connectorClass alloc] init];
 		  [currentConnector setSource: object];
 		  [currentConnector setDestination: [[NSApp delegate] connectDestination]];
 		  [currentConnector setLabel: title];

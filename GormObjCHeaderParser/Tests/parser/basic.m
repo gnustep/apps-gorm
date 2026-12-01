@@ -15,6 +15,8 @@
 #import <GormObjCHeaderParser/OCHeaderParser.h>
 #import <GormObjCHeaderParser/OCIVar.h>
 #import <GormObjCHeaderParser/OCMethod.h>
+#import <GormObjCHeaderParser/OCProperty.h>
+#import <GormObjCHeaderParser/OCIVarDecl.h>
 #include <unistd.h>
 
 static NSString *firstMethodName(OCClass *cls)
@@ -80,6 +82,41 @@ int main(void)
        [[[[cls ivars] objectAtIndex: 0] name] isEqual: @"window"] &&
        [firstMethodName(cls) isEqual: @"show:"],
        "classes expose parsed names, superclass, outlets, and actions")
+
+  cls = AUTORELEASE([[OCClass alloc] initWithString:
+    @"@interface CollectionOwner : NSObject\n"
+    @"@property (strong) IBOutletCollection(NSImageView) NSArray *multipleUIItems;\n"
+    @"@property (retain, nonatomic) IBOutlet NSView *singleView;\n"
+    @"@property (copy) NSString *title;\n"
+    @"- (IBAction)run:(id)sender;\n@end"]);
+  [cls parse];
+  PASS([[cls properties] count] == 3,
+       "only property declarations appear in the property list")
+  ivar = [[cls properties] objectAtIndex: 0];
+  PASS([[ivar name] isEqual: @"multipleUIItems"] && [ivar isOutlet]
+       && [[ivar outletCollectionClass] isEqual: @"NSImageView"],
+       "collection properties preserve the outlet name and element class")
+  ivar = [[cls properties] objectAtIndex: 1];
+  PASS([[ivar name] isEqual: @"singleView"] && [ivar isOutlet]
+       && [ivar outletCollectionClass] == nil,
+       "ordinary property outlets remain scalar")
+  ivar = [[cls properties] objectAtIndex: 2];
+  PASS([[ivar name] isEqual: @"title"] && ![ivar isOutlet],
+       "ordinary properties are not marked as outlets")
+  ivar = AUTORELEASE([[OCIVar alloc] initWithString:
+    @"IBOutletCollection ( NSView ) NSArray<NSView *> *views"]);
+  [ivar parse];
+  PASS([[ivar name] isEqual: @"views"] && [ivar isOutlet]
+       && [[ivar outletCollectionClass] isEqual: @"NSView"],
+       "collection ivars accept whitespace and generic array declarations")
+
+  OCIVarDecl *declaration = AUTORELEASE([[OCIVarDecl alloc] initWithString:
+    @"IBOutletCollection(NSImageView) NSArray *firstItems, *secondItems"]);
+  [declaration parse];
+  ivar = [[declaration ivars] objectAtIndex: 1];
+  PASS([[ivar name] isEqual: @"secondItems"]
+       && [[ivar outletCollectionClass] isEqual: @"NSImageView"],
+       "multiple ivars in a declaration retain collection metadata")
 
   header = @"#import <Foundation/Foundation.h>\n"
            @"// ignored comment\n"

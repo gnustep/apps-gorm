@@ -26,5 +26,23 @@
 
 @implementation OCProperty
 
+- (void) parse
+{
+  NSScanner *scanner = [NSScanner scannerWithString: ivarString];
+
+  if (![scanner scanString: @"@property" intoString: NULL])
+    return;
+  if ([scanner scanString: @"(" intoString: NULL])
+    {
+      [scanner scanUpToString: @")" intoString: NULL];
+      if (![scanner scanString: @")" intoString: NULL])
+        return;
+    }
+  ASSIGN(ivarString, [ivarString substringFromIndex: [scanner scanLocation]]);
+  [super parse];
+  if ([ivarString rangeOfString: @"IBOutlet"].location == NSNotFound)
+    [self setIsOutlet: NO];
+}
+
 @end
 

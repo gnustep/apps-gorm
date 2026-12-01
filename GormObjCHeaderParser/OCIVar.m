@@ -62,6 +62,21 @@
   return isOutlet;
 }
 
+- (NSString *) outletCollectionClass
+{
+  NSScanner *scanner = [NSScanner scannerWithString: ivarString];
+  NSString *elementClass = nil;
+
+  [scanner scanUpToString: @"IBOutletCollection" intoString: NULL];
+  if (![scanner scanString: @"IBOutletCollection" intoString: NULL]
+      || ![scanner scanString: @"(" intoString: NULL]
+      || ![scanner scanUpToString: @")" intoString: &elementClass]
+      || ![scanner scanString: @")" intoString: NULL])
+    return nil;
+  return [elementClass stringByTrimmingCharactersInSet:
+    [NSCharacterSet whitespaceAndNewlineCharacterSet]];
+}
+
 - (void) setIsOutlet: (BOOL)flag
 {
   isOutlet = flag;
@@ -100,7 +115,19 @@
   [self _strip];
   scanner = [NSScanner scannerWithString: ivarString];
   [scanner setCharactersToBeSkipped: [NSCharacterSet characterSetWithCharactersInString: @"*"]];
-  if(lookAhead(ivarString,@"IBOutlet"))
+  if ([self outletCollectionClass] != nil)
+    {
+      NSString *declaration;
+      NSArray *words;
+
+      [scanner scanUpToAndIncludingString: @")" intoString: NULL];
+      declaration = [[ivarString substringFromIndex: [scanner scanLocation]]
+        stringByTrimmingCharactersInSet: wsnl];
+      words = [declaration componentsSeparatedByCharactersInSet: wsnl];
+      tempName = [words lastObject];
+      [self setIsOutlet: YES];
+    }
+  else if(lookAhead(ivarString,@"IBOutlet"))
     {
       [scanner scanUpToAndIncludingString: @"IBOutlet" intoString: NULL];  // return type
       [scanner scanCharactersFromSet: wsnl intoString: NULL];  

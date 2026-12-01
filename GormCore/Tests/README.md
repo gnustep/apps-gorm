@@ -95,3 +95,34 @@ checks guard against unnamed descendants that cannot start a connection; the
 input checks guard against Control-drags being consumed as marquee selection
 or positioned using window coordinates. Native drag/drop and the Connections
 inspector still require interactive verification.
+
+`outletCollections.m` imports collection and scalar properties, checks inherited
+metadata and duplicate prevention, and drives the real Connections inspector
+through adding, disconnecting, and reconnecting members. For Gorm, NIB, and XIB,
+it saves the graph and starts separate processes to reopen editable members.
+Each format is also converted to all three formats. All outputs load in a
+separate AppKit-only helper linked to the updated GUI library, without GormCore.
+It checks both image-view identities, geometry, and a scalar outlet pointing to
+the first member. Additional runtime loads verify window-template resolution and
+File's Owner as a collection member in all three formats. A native Gorm round
+trip also verifies a custom view subclass. These checks prevent last-member-only
+assignment, leaked editor classes, lost collection metadata, unresolved templates,
+and uneditable saves. General custom-view NIB/XIB round trips are not established
+by this fixture.
+
+An injected encoding exception checks restoration of connector identities,
+endpoints and names. Rejected exports must leave the document saveable; rename
+and removal must update collection metadata. These tests require GNUstep GUI
+with `GSOutletCollectionConnector` and `IBOutletCollectionConnection` support.
+The companion `libs-gui/Tests/gui/NSNibLoading/outletCollections.m` test covers
+member accumulation, duplicate identity, ordinary outlets, and keyed/unkeyed
+connector persistence.
+
+When testing against an uninstalled GUI build, select its libraries at both link
+and runtime (for example `ADDITIONAL_LDFLAGS=-L/path/to/libs-gui/Source/obj` and
+`LD_LIBRARY_PATH`). Use a backend and resource bundles linked against the same
+GUI and Base versions. A staged install with a temporary `GNUSTEP_CONFIG_FILE`
+can isolate those resources without replacing the installed application. Set
+`GORM_KEEP_COLLECTION_TEST_FILES=1` to retain the generated archive fixtures.
+These tests do not establish Apple runtime/Xcode compatibility or replace a
+manual Control-drag workflow in the application.

@@ -267,6 +267,9 @@
 	  NSString *propertiesLine = nil;
 	  OCProperty *property = nil;
 
+          [propertiesScan scanUpToString: @"@property" intoString: NULL];
+          if ([propertiesScan isAtEnd])
+            break;
 	  [propertiesScan scanUpToString: @";" intoString: &propertiesLine];
 	  [propertiesScan scanString: @";" intoString: NULL];
 	  property = AUTORELEASE([[OCProperty alloc] initWithString: propertiesLine]);

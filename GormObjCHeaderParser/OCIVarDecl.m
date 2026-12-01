@@ -147,9 +147,21 @@
 	  [scanner scanUpToString: @"," intoString: &name];
 	  [scanner scanString: @"," intoString: NULL];
 	  [scanner scanCharactersFromSet: wsnl intoString: NULL];
-	  newIvar = AUTORELEASE([[OCIVar alloc] initWithString: nil]);
-	  [newIvar setName: name];
-	  [newIvar setIsOutlet: isOutlet];
+          if ([ivar outletCollectionClass] != nil)
+            {
+              NSString *declaration = [NSString stringWithFormat:
+                @"IBOutletCollection(%@) NSArray *%@",
+                [ivar outletCollectionClass], name];
+              newIvar = AUTORELEASE([[OCIVar alloc]
+                initWithString: declaration]);
+              [newIvar parse];
+            }
+          else
+            {
+	      newIvar = AUTORELEASE([[OCIVar alloc] initWithString: nil]);
+	      [newIvar setName: name];
+	      [newIvar setIsOutlet: isOutlet];
+            }
 	  [ivars addObject: newIvar];
 	}
     }

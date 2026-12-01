@@ -603,6 +603,28 @@ static NSImage  *fileImage = nil;
  */
 - (void) addConnector: (id<IBConnectors>)aConnector
 {
+  if ([(id)aConnector isKindOfClass:
+        NSClassFromString(@"GSOutletCollectionConnector")])
+    {
+      NSString *className = [classManager
+        classNameForObject: [aConnector source]];
+      NSString *label = [aConnector label];
+      NSEnumerator *enumerator = [connections objectEnumerator];
+      id existing;
+
+      while ((existing = [enumerator nextObject]) != nil)
+        if ([existing source] == [aConnector source]
+            && [existing destination] == [aConnector destination]
+            && [[existing label] isEqual: label])
+          return;
+      if (![[classManager allOutletsForClassNamed: className]
+            containsObject: label])
+        [classManager addOutlet: label forClassNamed: className];
+      if ([classManager outletCollectionClass: label
+                              forClassNamed: className] == nil)
+        [classManager setOutletCollectionClass: @"id" forOutlet: label
+                                forClassNamed: className];
+    }
   if ([connections indexOfObjectIdenticalTo: aConnector] == NSNotFound)
     {
       NSNotificationCenter	*nc = [NSNotificationCenter defaultCenter];
@@ -1195,7 +1217,9 @@ static NSImage  *fileImage = nil;
   while ((c = [enumerator nextObject]) != nil)
     {
       if ([c destination] == destination
-	&& (aConnectorClass == 0 || aConnectorClass == [c class]))
+	&& (aConnectorClass == 0 || aConnectorClass == [c class]
+            || (aConnectorClass == [NSNibOutletConnector class]
+                && [(id)c isKindOfClass: aConnectorClass])))
 	{
 	  [array addObject: c];
 	}
@@ -1213,7 +1237,8 @@ static NSImage  *fileImage = nil;
 
 /**
  * Returns all connectors to a given source where the 
- * connectors are of aConnectorClass.
+ * connectors are of aConnectorClass. Outlet queries include collection
+ * subclasses; generic NSNibConnector queries remain exact ownership queries.
  */
 - (NSArray*) connectorsForSource: (id)source
 			 ofClass: (Class)aConnectorClass
@@ -1225,7 +1250,9 @@ static NSImage  *fileImage = nil;
   while ((c = [enumerator nextObject]) != nil)
     {
       if ([c source] == source
-	&& (aConnectorClass == 0 || aConnectorClass == [c class]))
+	&& (aConnectorClass == 0 || aConnectorClass == [c class]
+            || (aConnectorClass == [NSNibOutletConnector class]
+                && [(id)c isKindOfClass: aConnectorClass])))
 	{
 	  [array addObject: c];
 	}
@@ -3555,6 +3582,22 @@ static void _real_close(GormDocument *self,
     {
       NSLog(@"No wrapper builder registered for document type %@", type);
       return nil;
+    }
+
+  /* Do not silently flatten collections in exporters without a collection
+   * representation.  DocumentIO reports the exception and restores editors.
+   */
+  if (![type isEqual: @"GSGormFileType"] && ![type isEqual: @"GSNibFileType"]
+      && ![type isEqual: @"GSXibFileType"])
+    {
+      NSEnumerator *connectors = [connections objectEnumerator];
+      id connector;
+
+      while ((connector = [connectors nextObject]) != nil)
+        if ([connector isKindOfClass:
+              NSClassFromString(@"GSOutletCollectionConnector")])
+          [NSException raise: NSInvalidArgumentException
+                      format: @"%@ does not support outlet collections", type];
     }
 
   /*

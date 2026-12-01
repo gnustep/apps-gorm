@@ -56,6 +56,8 @@ GS_EXPORT_CLASS
  * Returns YES if the condition is true, NO otherwise.
  */
 - (BOOL) isOutlet;
+/** Returns the collection element class, or nil for a scalar outlet. */
+- (NSString *) outletCollectionClass;
 /**
  * Sets the property value.
  */

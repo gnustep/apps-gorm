@@ -427,6 +427,7 @@ static NSDictionary *_valueMapping = nil;
       _excludedKeys =
 	[[NSArray alloc] initWithObjects:
 			 @"servicesProvider",
+                         @"scriptingProperties",
 			 @"servicesMenu",
 			 @"nextResponder",
                          @"nextKeyView", @"previousKeyView", @"controlView",
@@ -725,18 +726,6 @@ static NSDictionary *_valueMapping = nil;
   GormFilesOwner *filesOwner = [_gormDocument filesOwner];
   NSString *ownerClassName = [filesOwner className];
 
-  // Application...
-  co = [NSXMLNode elementWithName: @"customObject"];
-  attr = [NSXMLNode attributeWithName: @"id" stringValue: @"-3"];
-  [co addAttribute: attr];
-
-  attr = [NSXMLNode attributeWithName: @"userLabel" stringValue: @"Application"];
-  [co addAttribute: attr];
-
-  attr = [NSXMLNode attributeWithName: @"customClass" stringValue: @"NSObject"];
-  [co addAttribute: attr];
-  [elem addChild: co];
-
   // File's Owner...
   co = [NSXMLNode elementWithName: @"customObject"];
   attr = [NSXMLNode attributeWithName: @"id" stringValue: @"-2"];
@@ -761,6 +750,20 @@ static NSDictionary *_valueMapping = nil;
   attr = [NSXMLNode attributeWithName: @"customClass" stringValue: @"FirstResponder"];
   [co addAttribute: attr];
   [elem addChild: co];
+  // Runtime loaders expect Owner, First Responder, then Application.
+  // Application...
+  co = [NSXMLNode elementWithName: @"customObject"];
+  attr = [NSXMLNode attributeWithName: @"id" stringValue: @"-3"];
+  [co addAttribute: attr];
+
+  attr = [NSXMLNode attributeWithName: @"userLabel" stringValue: @"Application"];
+  [co addAttribute: attr];
+
+  attr = [NSXMLNode attributeWithName: @"customClass" stringValue: @"NSObject"];
+  [co addAttribute: attr];
+  [elem addChild: co];
+
+
 }
 
 - (NSArray *) _propertiesFromMethods: (NSArray *)methods
@@ -1952,7 +1955,10 @@ static NSDictionary *_valueMapping = nil;
 	  if([destinationId isEqualToString: @""] == NO && destinationId != nil)
 	    {
 	      NSDebugLog(@"outlet = %@", outlet);
-	      NSXMLElement *outletElem = [NSXMLNode elementWithName: @"outlet"];
+	      BOOL collection = [outlet isKindOfClass:
+                NSClassFromString(@"GSOutletCollectionConnector")];
+              NSXMLElement *outletElem = [NSXMLNode elementWithName:
+                collection ? @"outletCollection" : @"outlet"];
 	      NSXMLNode *attr = [NSXMLNode attributeWithName: @"property"
 						 stringValue: [outlet label]];
 	      [outletElem addAttribute: attr];

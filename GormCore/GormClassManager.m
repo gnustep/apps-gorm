@@ -499,6 +499,16 @@
       return;
     }
 
+  NSString *elementClass = [[info objectForKey: @"OutletCollections"]
+    objectForKey: oldOutlet];
+  if (elementClass != nil)
+    {
+      [self setOutletCollectionClass: elementClass forOutlet: newOutlet
+                      forClassNamed: className];
+      [self setOutletCollectionClass: nil forOutlet: oldOutlet
+                      forClassNamed: className];
+    }
+
   // replace outlets in appropriate places...
   if ([extraOutlets containsObject: oldOutlet])
     {
@@ -633,6 +643,8 @@
 	}
 
       [extraOutlets removeObject: anOutlet];
+      [self setOutletCollectionClass: nil forOutlet: anOutlet
+                      forClassNamed: className];
       [self touch];
     }
 
@@ -1209,6 +1221,10 @@
       newInfo = [[NSMutableDictionary alloc] init];
       [newInfo setObject: name forKey: @"CLASS"];
 
+      obj = [classInfo objectForKey: @"OutletCollections"];
+      if (obj != nil)
+        [newInfo setObject: obj forKey: @"OutletCollections"];
+
       // superclass...
       obj = [classInfo objectForKey: @"Super"];
       if (obj != nil)
@@ -1293,12 +1309,27 @@
       newInfo = [NSMutableDictionary dictionary];
       [newInfo setObject: name forKey: @"CLASS"];
 
+      obj = [classInfo objectForKey: @"OutletCollections"];
+      if (obj != nil)
+        [newInfo setObject: obj forKey: @"OutletCollections"];
+
       // superclass...
       obj = [classInfo objectForKey: @"Super"];
       if (obj != nil)
 	{
 	  [newInfo setObject: obj forKey: @"SUPERCLASS"];
 	}
+
+      obj = [classInfo objectForKey: @"ExtraOutlets"];
+      if ([obj count] > 0)
+        {
+          NSMutableDictionary *outletDict = [NSMutableDictionary dictionary];
+          NSEnumerator *outletEnumerator = [obj objectEnumerator];
+          NSString *outlet;
+          while ((outlet = [outletEnumerator nextObject]) != nil)
+            [outletDict setObject: @"id" forKey: outlet];
+          [newInfo setObject: outletDict forKey: @"OUTLETS"];
+        }
 
       // actions...
       obj = [classInfo objectForKey: @"ExtraActions"];
@@ -1353,6 +1384,10 @@
       newInfo = [[NSMutableDictionary alloc] init];
       [ci setObject: newInfo forKey: key];
 
+      obj = [classInfo objectForKey: @"OutletCollections"];
+      if (obj != nil)
+        [newInfo setObject: obj forKey: @"OutletCollections"];
+
       // superclass...
       obj = [classInfo objectForKey: @"Super"];
       if (obj != nil)
@@ -1406,12 +1441,20 @@
       newInfo = [NSMutableDictionary dictionary];
       [ci setObject: newInfo forKey: key];
 
+      obj = [classInfo objectForKey: @"OutletCollections"];
+      if (obj != nil)
+        [newInfo setObject: obj forKey: @"OutletCollections"];
+
       // superclass...
       obj = [classInfo objectForKey: @"Super"];
       if (obj != nil)
 	{
 	  [newInfo setObject: obj forKey: @"Super"];
 	}
+
+      obj = [classInfo objectForKey: @"ExtraOutlets"];
+      if (obj != nil)
+        [newInfo setObject: obj forKey: @"Outlets"];
 
       // actions...
       obj = [classInfo objectForKey: @"ExtraActions"];
@@ -1467,6 +1510,10 @@
       
       [_classInformation setObject: newInfo forKey: key];
       
+      obj = [classInfo objectForKey: @"OutletCollections"];
+      if (obj != nil)
+        [newInfo setObject: obj forKey: @"OutletCollections"];
+
       // superclass
       obj = [classInfo objectForKey: @"Super"];
       if (obj != nil)
@@ -1547,6 +1594,12 @@
 			 withActions: actions
 			 withOutlets: outlets];
 	}
+      NSDictionary *collections = [cls objectForKey: @"OutletCollections"];
+      NSEnumerator *collectionEnumerator = [collections keyEnumerator];
+      NSString *outlet;
+      while ((outlet = [collectionEnumerator nextObject]) != nil)
+        [self setOutletCollectionClass: [collections objectForKey: outlet]
+                            forOutlet: outlet forClassNamed: className];
     }
 
   return result;
@@ -1624,6 +1677,18 @@
 	    }
 	  else
 	    {
+              [self addOutlets: [classDict objectForKey: @"Outlets"]
+                forClassNamed: key];
+              NSMutableDictionary *collections =
+                [NSMutableDictionary dictionary];
+              [collections addEntriesFromDictionary:
+                [info objectForKey: @"OutletCollections"]];
+              [collections addEntriesFromDictionary:
+                [classDict objectForKey: @"OutletCollections"]];
+              [info setObject: collections forKey: @"OutletCollections"];
+              if ([collections count] > 0)
+                [_categoryClasses mergeObject: key];
+
 	      NSMutableArray *actions = [classDict objectForKey: @"Actions"];
 	      NSMutableArray *origActions = [info objectForKey: @"Actions"];
 	      NSMutableArray *allActions = nil;
@@ -2215,7 +2280,14 @@
   n = [outlets count]; 
   for (i = 0; i < n; i++)
     {
-      [headerFile appendFormat: @"  IBOutlet id %@;\n", [outlets objectAtIndex: i]];
+      NSString *outlet = [outlets objectAtIndex: i];
+      NSString *elementClass = [self outletCollectionClass: outlet
+                                            forClassNamed: className];
+      if (elementClass != nil)
+        [headerFile appendFormat: @"  IBOutletCollection(%@) NSArray *%@;\n",
+                    elementClass, outlet];
+      else
+        [headerFile appendFormat: @"  IBOutlet id %@;\n", outlet];
     }
   [headerFile appendFormat: @"}\n\n"];
 
@@ -2273,6 +2345,43 @@
   return YES;
 }
 
+- (NSString *) outletCollectionClass: (NSString *)outlet
+                     forClassNamed: (NSString *)className
+{
+  if (outlet == nil || className == nil)
+    return nil;
+  NSDictionary *info = [_classInformation objectForKey: className];
+  NSString *elementClass = [[info objectForKey: @"OutletCollections"]
+    objectForKey: outlet];
+  NSString *superClass = [info objectForKey: @"Super"];
+
+  if (elementClass != nil || superClass == nil
+      || [className isEqual: superClass])
+    return elementClass;
+  return [self outletCollectionClass: outlet forClassNamed: superClass];
+}
+
+- (void) setOutletCollectionClass: (NSString *)elementClass
+                       forOutlet: (NSString *)outlet
+                   forClassNamed: (NSString *)className
+{
+  NSMutableDictionary *info = [_classInformation objectForKey: className];
+  NSMutableDictionary *collections = [NSMutableDictionary dictionary];
+
+  if (info == nil || outlet == nil)
+    return;
+  [collections addEntriesFromDictionary: [info objectForKey: @"OutletCollections"]];
+  if (elementClass != nil)
+    {
+      [collections setObject: elementClass forKey: outlet];
+      if (![self isCustomClass: className])
+        [_categoryClasses mergeObject: className];
+    }
+  else
+    [collections removeObjectForKey: outlet];
+  [info setObject: collections forKey: @"OutletCollections"];
+}
+
 - (BOOL) parseHeader: (NSString *)headerPath
 {
   OCHeaderParser *ochp = [[OCHeaderParser alloc] initWithContentsOfFile: headerPath];
@@ -2302,6 +2411,8 @@
 	      OCProperty *property = nil;
 	      NSMutableArray *actions = [NSMutableArray array];
 	      NSMutableArray *outlets = [NSMutableArray array];
+              NSMutableDictionary *collections = [NSMutableDictionary dictionary];
+              BOOL accepted = YES;
 	      
 	      // skip it, if it's category...  for now.  TODO: make categories work...
 	      while((method = (OCMethod *)[men nextObject]) != nil)
@@ -2317,6 +2428,9 @@
 		  if([ivar isOutlet])
 		    {
 		      [outlets addObject: [ivar name]];
+                  if ([ivar outletCollectionClass] != nil)
+                    [collections setObject: [ivar outletCollectionClass]
+                                    forKey: [ivar name]];
 		    }
 		}
 	      
@@ -2325,10 +2439,13 @@
 		  if([property isOutlet])
 		    {
 		      [outlets addObject: [property name]];
+                  if ([property outletCollectionClass] != nil)
+                    [collections setObject: [property outletCollectionClass]
+                                    forKey: [property name]];
 		    }
 		}
 
-	      NSLog(@"outlets = %@", outlets);
+	      NSDebugLog(@"outlets = %@", outlets);
 	      
 	      if(([self isKnownClass: superClass] || superClass == nil) && 
 		 [cls isCategory] == NO)
@@ -2339,6 +2456,7 @@
                         ? [_document documentPolicy]
                         : (id<GormDocumentPolicy>)[NSApp delegate];
 		      BOOL result = [delegate shouldBreakConnectionsReparsingClass: className];
+                      accepted = result;
 		      
 		      if (result == YES)
 			{
@@ -2384,7 +2502,7 @@
 		  if ([self isKnownClass: className])
 		    {
 		      [self addActions: actions forClassNamed: className];
-		      [self addActions: outlets forClassNamed: className];
+		      [self addOutlets: outlets forClassNamed: className];
 		    }
 		  else
 		    {
@@ -2402,6 +2520,23 @@
 			       format: @"The superclass %@ of class %@ is not known, please parse it.",
 			       superClass, className];
 		}
+              if (accepted)
+                {
+                  NSMutableDictionary *info =
+                    [_classInformation objectForKey: className];
+                  if ([cls isCategory])
+                    {
+                      if (![self isCustomClass: className])
+                        [_categoryClasses mergeObject: className];
+                      NSMutableDictionary *merged =
+                        [NSMutableDictionary dictionary];
+                      [merged addEntriesFromDictionary:
+                        [info objectForKey: @"OutletCollections"]];
+                      [merged addEntriesFromDictionary: collections];
+                      collections = merged;
+                    }
+                  [info setObject: collections forKey: @"OutletCollections"];
+                }
 	    }
 	}
     }

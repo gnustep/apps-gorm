@@ -612,6 +612,32 @@ button and drag from the view or one of its controls to the destination.
 The same gesture works without first selecting the source. Release the mouse,
 then choose the outlet or action in the Connections inspector and press Connect.
 
+An outlet collection connects several objects to one array property. Declare
+it in the owner's header and parse that header in Gorm, for example:
+
+@example
+@@property (retain) IBOutletCollection(NSImageView) NSArray *multipleUIItems;
+@end example
+
+Control-drag from the owner to each image view, select @code{multipleUIItems},
+and press Connect. Each member appears separately in the Connections list.
+Select a member and press Disconnect to remove just that member. Connecting
+the same object twice does not duplicate it. Ordinary outlets still have a
+single destination.
+
+Collection connections can be saved and reopened in Gorm, NIB, and XIB
+formats. Gorm and the application loading the document require GNUstep GUI
+with @code{GSOutletCollectionConnector} and XIB outlet-collection support.
+Gorm and NIB archives retain individual member connections; the runtime
+resolves each member and assembles the array. XIB exports use standard
+@code{outletCollection} elements, which the updated runtime also loads directly.
+Compatibility with Apple's NIB loader and Xcode has not been established.
+Reparse the header after importing XIB if you need declaration metadata for
+unconnected outlets or element types.
+Exporting a document with collections to GUX, CIB, or generated source is
+rejected until those exporters support collections, rather than dropping
+members. This does not restrict ordinary outlets in those formats.
+
 The type of application we are creating is known as a ``NSApplication delegate'' this means that the MyController object will be set as the delegate of NSApplication.
 
 To make this connection click on NSOwner and hold down the Control button, keep it pressed as you drag from the NSOwner object to the MyController object.  The inspectors window should change to the Connections inspector and should show two outlets ``delegate'' and ``menu''.   Select the ``delegate'', at this point you should see a green S and a purple T on the NSOwner and MyController objects respectively, and press the ``Connect'' button in the inspector.   In the ``Connections'' section of the inspector you should see an entry which looks similar to ``delegate (MyController)'' this indicates that the connection has been made.
