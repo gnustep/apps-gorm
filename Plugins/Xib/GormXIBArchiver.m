@@ -426,6 +426,9 @@ static NSDictionary *_valueMapping = nil;
 			      nil];
       _excludedKeys =
 	[[NSArray alloc] initWithObjects:
+			 /* Scripting metadata is not part of a XIB. GNUstep's
+			  * inherited accessor can also raise notImplemented. */
+			 @"scriptingProperties",
 			 @"servicesProvider",
 			 @"servicesMenu",
 			 @"nextResponder",

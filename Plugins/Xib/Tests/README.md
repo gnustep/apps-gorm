@@ -58,3 +58,9 @@ must save and reopen without an exception and list its window. Check the
 output as well as the exit status: gormtool can report a load failure while
 returning zero. `form-without-prototype.xib` additionally exercises populated
 form cells through the same save/reopen path.
+
+Saving documents created from scratch is covered by
+`GormCore/Tests/gormcore/newXib.m`, run with
+`xvfb-run -a make -C GormCore/Tests check` after a root build. It uses real
+Gorm editor window classes and the wrapper builder, including a fresh-process
+reopen, so inherited scripting accessors cannot silently break new XIB saves.

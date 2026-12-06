@@ -95,3 +95,14 @@ checks guard against unnamed descendants that cannot start a connection; the
 input checks guard against Control-drags being consumed as marquee selection
 or positioned using window coordinates. Native drag/drop and the Connections
 inspector still require interactive verification.
+
+`newXib.m` saves an unsaved document through the real XIB wrapper builder,
+first empty and then with a Gorm window and button. This reproduces the
+inherited `scriptingProperties` accessor exception that prevented saving new
+windows. It checks parseable XML, placeholder objects, exclusion of scripting
+metadata and editor window class names, and saving again after an edit and
+adding a panel. A fresh process reopens the window and checks its title,
+geometry, button title/tag/frame, and action connector destination identity.
+These checks cover both the original save failure and whether the resulting
+archive can actually be reopened. The test logs the rebuilt plugin path;
+it does not verify the Save panel interaction or Xcode compatibility.
