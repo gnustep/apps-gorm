@@ -103,6 +103,13 @@ GS_EXPORT_CLASS
 		    with: (NSView*)aView;
 
 /**
+ * Alternate spelling of associateObject:type:with:.
+ */
+- (void) associateObject: (id)anObject
+                 ofType: (NSString*)aType
+               withView: (NSView*)aView;
+
+/**
  * Releases all the instance variables apart from the window (which is
  * presumed to release itsself when closed) and removes self as an observer
  * of notifications before destroying self.

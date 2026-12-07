@@ -1626,6 +1626,9 @@ instantiate, you'll need to add the following line of code:
 
    [self associateObject: obj type: IBObjectPboardType with: imageView];
 
+The alternate spelling `associateObject:ofType:withView:` calls
+`associateObject:type:with:` and has the same effect.
+
    This code has the effect of associating the non-ui object with the ui
 object you just added to represent it.  When you drag and drop the
 element which prepresents the object to something, it will copy the

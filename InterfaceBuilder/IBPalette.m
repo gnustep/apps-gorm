@@ -86,6 +86,13 @@ static NSMapTable	*viewToType = 0;
   NSMapInsert(viewToObject, (void*)aView, (id)anObject);
 }
 
+- (void) associateObject: (id)anObject
+                 ofType: (NSString*)aType
+               withView: (NSView*)aView
+{
+  [self associateObject: anObject type: aType with: aView];
+}
+
 - (void) dealloc
 {
   [[NSNotificationCenter defaultCenter] removeObserver: self];
