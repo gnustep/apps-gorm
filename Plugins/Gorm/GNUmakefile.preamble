@@ -1,6 +1,11 @@
 # Additional include directories the compiler should search
 ADDITIONAL_INCLUDE_DIRS += -I../../
 
+ifeq ($(GNUSTEP_TARGET_OS),haiku)
+# Haiku otherwise confuses this module with the Gorm application executable.
+BUNDLE_OBJ_EXT = .so
+endif
+
 ifeq ($(GNUSTEP_TARGET_OS),mingw32)
 ADDITIONAL_LIB_DIRS += \
         -L../../InterfaceBuilder/$(GNUSTEP_OBJ_DIR) \

@@ -20,7 +20,11 @@ all::
 check::
 	(\
 	ADDITIONAL_INCLUDE_DIRS="-I$(TOP_DIR)/..";\
+	ADDITIONAL_LIB_DIRS="-L$(TOP_DIR)/../GormCore/GormCore.framework/Versions/0 -L$(TOP_DIR)/../InterfaceBuilder/$(GNUSTEP_OBJ_DIR) -L$(TOP_DIR)/../GormObjCHeaderParser/$(GNUSTEP_OBJ_DIR)";\
+	ADDITIONAL_OBJC_LIBS="-lGormCore -lInterfaceBuilder -lGormObjCHeaderParser -lgnustep-gui";\
 	export ADDITIONAL_INCLUDE_DIRS;\
+	export ADDITIONAL_LIB_DIRS;\
+	export ADDITIONAL_OBJC_LIBS;\
 	if [ "$(DEBUG)" = "" ]; then \
 	  gnustep-tests plugins;\
 	else \
