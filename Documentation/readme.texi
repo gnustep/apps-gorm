@@ -24,6 +24,21 @@ Gorm is released under the GPL - see the file `COPYING' for details.
 
 Documentation for Gorm is located in the Documentation directory.  It's also available on the wiki at http://wiki.gnustep.org/index.php/Gorm_Manual.
 
+To build just the API references with GNUstep configured, run:
+@example
+make -C Documentation DOCUMENT_NAME="InterfaceBuilder GormCore GormObjCHeaderParser" DOCUMENT_TEXT_NAME=
+@end example
+Open @file{Documentation/InterfaceBuilder/index.html},
+@file{Documentation/GormCore/index.html}, or
+@file{Documentation/GormObjCHeaderParser/index.html} in a browser.
+Each reference includes its stylesheet and navigation sidebar; keep the
+whole generated directory together when copying it elsewhere.
+If upgrading from the older framed output, remove those three generated
+directories before rebuilding so stale indexes and dependency stamps do
+not hide the new layout.  The @file{.gsdoc} files alongside the directories
+are source files and should be kept.
+
+
 @section Status
 
 Gorm is usable and stable.  Please report bugs to bug-gnustep@@gnu.org

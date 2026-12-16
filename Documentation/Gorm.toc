@@ -1,0 +1,107 @@
+@unnchapentry{Copying}{10001}{Copying}{1}
+@unnchapentry{Contributors to Gorm}{10002}{Contributors}{2}
+@numchapentry{Installing Gorm}{1}{Installation}{3}
+@numsubsecentry{Required software}{1.0.1}{}{3}
+@numsubsecentry{Build and Install}{1.0.2}{}{3}
+@numsubsecentry{Trouble}{1.0.3}{}{3}
+@numchapentry{News}{2}{News}{4}
+@numsecentry{Noteworthy changes in version @samp {1.8.0}}{2.1}{}{4}
+@numsecentry{Noteworthy changes in version @samp {1.5.0}}{2.2}{}{4}
+@numsecentry{Noteworthy changes in version @samp {1.4.0}}{2.3}{}{4}
+@numsecentry{Noteworthy changes in version @samp {1.3.1}}{2.4}{}{5}
+@numsecentry{Noteworthy changes in version @samp {1.2.28}}{2.5}{}{5}
+@numsecentry{Noteworthy changes in version @samp {1.2.26}}{2.6}{}{5}
+@numsecentry{Noteworthy changes in version @samp {1.2.24}}{2.7}{}{5}
+@numsecentry{Noteworthy changes in version @samp {1.2.23}}{2.8}{}{5}
+@numsecentry{Noteworthy changes in version @samp {1.2.22}}{2.9}{}{5}
+@numsecentry{Noteworthy changes in version @samp {1.2.20}}{2.10}{}{6}
+@numsecentry{Noteworthy changes in version @samp {1.2.18}}{2.11}{}{6}
+@numsecentry{Noteworthy changes in version @samp {1.2.16}}{2.12}{}{6}
+@numsecentry{Noteworthy changes in version @samp {1.2.12}}{2.13}{}{6}
+@numsecentry{Noteworthy changes in version @samp {1.2.10}}{2.14}{}{6}
+@numsecentry{Noteworthy changes in version @samp {1.2.8}}{2.15}{}{6}
+@numsecentry{Noteworthy changes in version @samp {1.2.6}}{2.16}{}{7}
+@numsecentry{Noteworthy changes in version @samp {1.2.4}}{2.17}{}{7}
+@numsecentry{Noteworthy changes in version @samp {1.2.2}}{2.18}{}{7}
+@numsecentry{Noteworthy changes in version @samp {1.2.1}}{2.19}{}{7}
+@numsecentry{Noteworthy changes in version @samp {1.2.0}}{2.20}{}{7}
+@numsecentry{Noteworthy changes in version @samp {1.1.0}}{2.21}{}{8}
+@numsecentry{Noteworthy changes in version @samp {1.0.8}}{2.22}{}{8}
+@numsecentry{Noteworthy changes in version @samp {1.0.6}}{2.23}{}{8}
+@numsecentry{Noteworthy changes in version @samp {1.0.4}}{2.24}{}{8}
+@numsecentry{Noteworthy changes in version @samp {1.0.2}}{2.25}{}{8}
+@numsecentry{Noteworthy changes in version @samp {1.0.0}}{2.26}{}{9}
+@numsecentry{Noteworthy changes in version @samp {0.11.0}}{2.27}{}{9}
+@numsecentry{Noteworthy changes in version @samp {0.9.10}}{2.28}{}{9}
+@numsecentry{Noteworthy changes in version @samp {0.9.2}}{2.29}{}{10}
+@numsecentry{Noteworthy changes in version @samp {0.9.0}}{2.30}{}{10}
+@numsecentry{Noteworthy changes in version @samp {0.8.0}}{2.31}{}{11}
+@numsecentry{Noteworthy changes in version @samp {0.7.7}}{2.32}{}{11}
+@numsecentry{Noteworthy changes in version @samp {0.7.6}}{2.33}{}{12}
+@numsecentry{Noteworthy changes in version @samp {0.7.5}}{2.34}{}{12}
+@numsecentry{Noteworthy changes in version @samp {0.6.0}}{2.35}{}{12}
+@numsecentry{Noteworthy changes in version @samp {0.5.0}}{2.36}{}{12}
+@numsecentry{Noteworthy changes in version @samp {0.4.0}}{2.37}{}{12}
+@numsecentry{Noteworthy changes in version @samp {0.3.1}}{2.38}{}{13}
+@numsecentry{Noteworthy changes in version @samp {0.3.0}}{2.39}{}{13}
+@numsecentry{Noteworthy changes in version @samp {0.2.5}.}{2.40}{}{13}
+@numsecentry{Noteworthy changes in version @samp {0.2.0} snapshot.}{2.41}{}{13}
+@numsecentry{Noteworthy changes in version @samp {0.1.0}}{2.42}{}{14}
+@numsecentry{Noteworthy changes in version @samp {0.0.3}}{2.43}{}{14}
+@numsecentry{Noteworthy changes in version @samp {0.0.2}}{2.44}{}{14}
+@numsecentry{Noteworthy changes in version @samp {0.0.1}}{2.45}{}{14}
+@numsubsecentry{To Do}{2.45.1}{}{16}
+@numchapentry{Overview}{3}{Overview}{17}
+@numsecentry{What You Must Know To Understand This Manual}{3.1}{}{17}
+@numsubsecentry{Major features}{3.1.1}{}{17}
+@numsecentry{About this Manual}{3.2}{}{17}
+@numchapentry{Usage}{4}{Usage}{18}
+@numsecentry{The Fallback Object Inspector}{4.1}{}{21}
+@numchapentry{Implementation}{5}{Implementation}{22}
+@numsecentry{Notes on implementation}{5.1}{}{22}
+@numsecentry{Connections}{5.2}{}{22}
+@numchapentry{Preferences}{6}{Preferences}{23}
+@numchapentry{Basic Concepts}{7}{}{24}
+@numsecentry{Getting Started}{7.1}{}{24}
+@numsecentry{What is NSOwner?}{7.2}{}{24}
+@numsecentry{What is NSFirst?}{7.3}{}{24}
+@numsubsecentry{Responders}{7.3.1}{}{24}
+@numsubsecentry{The Responder Chain}{7.3.2}{}{24}
+@numsecentry{What is NSFont?}{7.4}{}{25}
+@numsecentry{The awakeFromNib method}{7.5}{}{25}
+@numchapentry{Creating an Application}{8}{}{26}
+@numsecentry{Creating A Class In Gorm}{8.1}{}{26}
+@numsecentry{Using The Outline View}{8.2}{}{26}
+@numsubsecentry{Adding Outlets In The Outline View}{8.2.1}{}{26}
+@numsubsecentry{Adding Actions In the Outline View}{8.2.2}{}{27}
+@numsecentry{Using The Class Edit Inspector}{8.3}{}{27}
+@numsubsecentry{Adding Outlets In The Inspector}{8.3.1}{}{27}
+@numsubsecentry{Adding Actions In the Inspector}{8.3.2}{}{27}
+@numsecentry{Instantiating The Class}{8.4}{}{27}
+@numsecentry{Adding Controls from the Palette}{8.5}{}{27}
+@numsubsecentry{Making Connections}{8.5.1}{}{27}
+@numsecentry{Saving the gorm file}{8.6}{}{28}
+@numsecentry{Generating .h and .m files from the class.}{8.7}{}{28}
+@numchapentry{Another Simple Application}{9}{}{30}
+@numsecentry{Adding Menu Items}{9.1}{}{30}
+@numsecentry{Making a Controller-based .gorm file}{9.2}{}{30}
+@numsubsecentry{Add the init method to WinController}{9.2.1}{}{31}
+@numsecentry{Running the App}{9.3}{}{31}
+@numchapentry{Advanced Topics}{10}{}{32}
+@numsecentry{Gorm file format}{10.1}{}{32}
+@numsubsecentry{The Name Table}{10.1.1}{}{32}
+@numsubsecentry{The Custom Class Table}{10.1.2}{}{32}
+@numsubsecentry{Connections Array}{10.1.3}{}{32}
+@numsecentry{Custom Class Encoding}{10.2}{}{32}
+@numsubsecentry{Restrictions On Your Custom Subclasses}{10.2.1}{}{33}
+@numsecentry{Palettes}{10.3}{}{33}
+@numsubsecentry{Graphical Objects In A Palette}{10.3.1}{}{33}
+@numsubsecentry{Widget Library Descriptions}{10.3.2}{}{34}
+@numsubsecentry{Non Graphical Objects In A Palette}{10.3.3}{}{34}
+@numchapentry{Frequently Asked Questions}{11}{}{35}
+@numsubsecentry{Should I modify the data.classes of file in the .gorm package?}{11.0.1}{}{35}
+@numsubsecentry{Why does my application crash when I add additional attributes for encoding in encodeWithCoder: or initWithCoder: in my custom class?}{11.0.2}{}{35}
+@numsubsecentry{Why does Gorm give me a warning when I have bundles specified in GSAppKitUserBundles?}{11.0.3}{}{35}
+@numsubsecentry{How can I avoid loading GSAppKitUserBundles in Gorm?}{11.0.4}{}{35}
+@numsubsecentry{How can I change the font for a widget?}{11.0.5}{}{35}
+@unnchapentry{Concept Index}{10003}{Concept Index}{37}

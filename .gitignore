@@ -33,3 +33,12 @@ __pycache__
 /Documentation/INSTALL
 /Documentation/ANNOUNCE
 /Documentation/version.texi
+
+# Generated API reference bundles (the sibling .gsdoc sources are tracked)
+/Documentation/InterfaceBuilder/
+/Documentation/GormCore/
+/Documentation/GormObjCHeaderParser/
+
+# Generated manual pages
+/Documentation/gorm.1
+/Documentation/gormtool.1

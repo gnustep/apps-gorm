@@ -1,16 +1,27 @@
 PACKAGE_NAME = gorm
+ifeq ($(GNUSTEP_MAKEFILES),)
+GNUSTEP_MAKEFILES := $(shell gnustep-config --variable=GNUSTEP_MAKEFILES)
+endif
 include $(GNUSTEP_MAKEFILES)/common.make
 
 include ../Version
 
-# The application to be compiled
-DOCUMENT_NAME = Gorm
+# Manuals and API references
+DOCUMENT_NAME = Gorm InterfaceBuilder GormCore GormObjCHeaderParser
+
+# Use the standard autogsdoc pipeline for styling, indexes and installation.
+API_PROJECTS = InterfaceBuilder GormCore GormObjCHeaderParser
+$(foreach project,$(API_PROJECTS),$(eval $(project)_AGSDOC_FILES = \
+  $(project).gsdoc $(wildcard ../$(project)/*.h)))
+$(foreach project,$(API_PROJECTS),$(eval $(project)_AGSDOC_FLAGS = \
+  -MakeFrames NO -DocumentInstanceVariables NO \
+  -HeaderDirectory ../$(project) -SourceDirectory ../$(project) \
+  -Declared $(project) -IndexFile $(project) -Up $(project)))
 
 DOCUMENT_TEXT_NAME = README NEWS INSTALL ANNOUNCE
 
 MAN1_PAGES = gorm.1 gormtool.1
-GNUSTEP_SYSTEM_DOC_MAN=`gnustep-config --variable=GNUSTEP_SYSTEM_DOC_MAN`
-MAN1DIR = $(GNUSTEP_SYSTEM_DOC_MAN)/man1
+MAN1DIR = $(GNUSTEP_DOC_MAN)/man1
 MKDIR_P ?= mkdir -p
 
 all::
@@ -19,7 +30,7 @@ install:: install-man1
 
 uninstall:: uninstall-man1
 
-install-man1:
+install-man1: $(MAN1_PAGES)
 	$(MKDIR_P) $(MAN1DIR)
 	$(INSTALL_DATA) $(MAN1_PAGES) $(MAN1DIR)
 

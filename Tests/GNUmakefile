@@ -27,6 +27,9 @@ SUBPROJECTS = \
 all::
 	@(echo If you want to run the Gorm testsuite, please type \'make check\')
 
+check::
+	python3 ../Documentation/Tests/test_autogsdoc.py
+
 check clean::
 	@for d in $(SUBPROJECTS); do \
 	  $(MAKE) -C $$d $@ || exit $$?; \

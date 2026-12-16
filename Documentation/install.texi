@@ -31,6 +31,26 @@ directory:
 
 Please note that GormLib must be installed for Gorm.app to run.
 
+The @command{gorm} and @command{gormtool} manual pages are generated from
+the release @file{Version} file and installed in the selected GNUstep
+installation domain's manual directory.  Staged installations honor
+@code{DESTDIR}.
+
+If @command{man gorm} or @command{man gormtool} cannot find an installed
+page, add that domain's manual directory to @env{MANPATH}.  For the default
+@code{LOCAL} domain, use:
+
+@example
+export MANPATH="$(gnustep-config --variable=GNUSTEP_LOCAL_DOC_MAN):$@{MANPATH@}"
+@end example
+
+The trailing empty component when @env{MANPATH} was unset preserves the
+system's default manual search path.  Use @code{GNUSTEP_SYSTEM_DOC_MAN}
+instead for a @code{SYSTEM} installation.  Alternatively, set
+@code{MAN1DIR} to a directory already searched by @command{man}, for example
+@code{make install MAN1DIR=/usr/local/share/man/man1}.  Use the same
+override when uninstalling.
+
 @subsection Trouble
 
 Give us feedback!  Tell us what you like; tell us what you think

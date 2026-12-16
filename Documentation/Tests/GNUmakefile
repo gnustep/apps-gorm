@@ -16,7 +16,9 @@ all::
 	@(echo If you want to run the Documentation testsuite, please type \'make check\')
 
 check::
+	python3 test_manpages.py
 	python3 test_news.py
+	python3 test_autogsdoc.py
 	(\
 	if [ "$(DEBUG)" = "" ]; then \
 	  gnustep-tests documentation;\

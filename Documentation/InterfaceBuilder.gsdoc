@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!DOCTYPE gsdoc PUBLIC "-//GNUstep//DTD gsdoc 1.0.3//EN"
+  "http://www.gnustep.org/gsdoc-1_0_3.xml">
+<gsdoc base="InterfaceBuilder">
+  <head>
+    <title>Interface Builder Extension API</title>
+  </head>
+  <body>
+    <chapter>
+      <heading>Interface Builder Extension API</heading>
+      <p>Protocols and compatibility interfaces for Gorm palettes, inspectors, editors, and document extensions.</p>
+      <p>Select an API from the indexes below or use the navigation sidebar.</p>
+    </chapter>
+    <back>
+      <index scope="project" type="class" />
+      <index scope="project" type="category" />
+      <index scope="project" type="protocol" />
+      <index scope="project" type="function" />
+      <index scope="project" type="type" />
+      <index scope="project" type="constant" />
+      <index scope="project" type="variable" />
+      <index scope="project" type="macro" />
+    </back>
+  </body>
+</gsdoc>
