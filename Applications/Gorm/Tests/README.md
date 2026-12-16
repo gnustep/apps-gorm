@@ -21,6 +21,9 @@ are saved, and that interface testing cannot overwrite those choices. This
 exercises the notification ordering responsible for temporary invisibility,
 which previously caused startup preferences to be saved as NO.
 
+The `Gorm` test loads the native plugin from a process named `Gorm`, guarding
+against the Haiku loader confusing the executable with the plugin.
+
 For a full application check, open the library, palettes and inspectors from
 Tools, switch to another app or hide Gorm, then quit Gorm and relaunch. The
 panels should return. Repeat after closing one panel deliberately; that panel

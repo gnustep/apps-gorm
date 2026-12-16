@@ -19,7 +19,7 @@ int main(void)
 {
   NSAutoreleasePool *pool = [NSAutoreleasePool new];
   NSString *path = [[[NSFileManager defaultManager] currentDirectoryPath]
-    stringByAppendingPathComponent: @"../../Gorm/Gorm.plugin"];
+    stringByAppendingPathComponent: @"../../../../Plugins/Gorm/Gorm.plugin"];
   NSBundle *bundle = [NSBundle bundleWithPath: [path stringByStandardizingPath]];
   NSString *className = [[bundle infoDictionary] objectForKey: @"NSPrincipalClass"];
   Class pluginClass;
